@@ -1162,9 +1162,16 @@ function saveDiary(){
 }
 function mealNow(){ const h=new Date().getHours(); return h<11? "Desayuno" : h<16? "Comida" : h<19? "Merienda" : "Cena"; }
 let DIARY_MEAL = null, DIARY_BUSY = false, SAMPLE_P = null;
+// Espera a que la página tenga acceso a Claude (puede tardar unos segundos) y no da por perdido un intento fallido
 function getSample(){
-  if(!SAMPLE_P) SAMPLE_P = (async()=>{ try{ if(!window.claude || !window.claude.use) return null; const s = await window.claude.use("sample"); if(!s) return null; const lim = s.limits? await s.limits() : {}; return lim && lim.images===false? null : s; }catch(e){ return null; } })();
-  return SAMPLE_P;
+  if(SAMPLE_P) return SAMPLE_P;
+  const p = (async()=>{
+    for(let i=0; i<20 && !(window.claude && window.claude.use); i++) await new Promise(r=>setTimeout(r,250));
+    if(!(window.claude && window.claude.use)) return null;
+    try{ const s = await window.claude.use("sample"); if(!s) return null; const lim = s.limits? await s.limits() : {}; return lim && lim.images===false? null : s; }catch(e){ return null; }
+  })();
+  SAMPLE_P = p; p.then(s=>{ if(!s) setTimeout(()=>{ if(SAMPLE_P===p) SAMPLE_P=null; }, 3000); });
+  return p;
 }
 function imageTo(file, size, q){
   return new Promise((res,rej)=>{ const img=new Image(), url=URL.createObjectURL(file);
