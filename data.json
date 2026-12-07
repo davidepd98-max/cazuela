@@ -1,70 +1,86 @@
 {
- "version": "2026-11-30",
- "prices": {},
+ "version": "2026-12-07",
+ "prices": {
+  "patata": 4.17
+ },
  "ingredients": {},
  "recipes": [],
  "folleto": {
-  "id": "2026-11-30",
-  "name": "Folleto 30 nov–6 dic",
+  "id": "2026-12-07",
+  "name": "Folleto 7–13 dic",
   "items": {
    "tomate": {
+    "price": 1.39,
+    "pack": 1000,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Tomate pera a granel 1,39 €/kg"
+   },
+   "ensalada": {
+    "price": 0.65,
+    "pack": 250,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Chef Select ensalada 4 estaciones 250 g"
+   },
+   "picada": {
+    "price": 6.49,
+    "pack": 1000,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "plus": true,
+    "note": "Burger meat cerdo y vacuno 1 kg"
+   },
+   "costilla": {
+    "price": 3.29,
+    "pack": 550,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "plus": true,
+    "note": "Costillas de paño troceadas, unos 550 g"
+   },
+   "atun": {
+    "price": 2.99,
+    "pack": 336,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "plus": true,
+    "note": "Nixe atún claro al natural 6×56 g (escurrido)"
+   },
+   "nata": {
     "price": 1.49,
+    "pack": 600,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Milbona nata para cocinar, pack 3×200 ml"
+   },
+   "aceite": {
+    "price": 18.95,
+    "pack": 5000,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Carbonell virgen extra 5 l (3,79 €/l)"
+   },
+   "pasta": {
+    "price": 1.25,
     "pack": 1000,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "plus": true,
-    "note": "Tomate canario 1 kg"
-   },
-   "lomo": {
-    "price": 3.95,
-    "pack": 650,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "plus": true,
-    "note": "Filete de lomo de cerdo jugoso, unos 650 g"
-   },
-   "caldo": {
-    "price": 0.55,
-    "pack": 1000,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "plus": true,
-    "note": "Kania caldo de pollo 1 l (en vez de verduras)"
-   },
-   "garbanzos": {
-    "price": 0.59,
-    "pack": 400,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "note": "Campo Largo tarro 580 ml (400 g escurridos)"
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Combino hélices vegetales 1 kg (en vez de macarrones)"
    },
    "salmon": {
-    "price": 14.69,
-    "pack": 900,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "note": "Rodajas de salmón, unos 900 g (16,33 €/kg)"
+    "price": 6.21,
+    "pack": 300,
+    "from": "2026-12-07",
+    "until": "2026-12-13",
+    "note": "Filete de salmón, unos 300 g (bajada permanente)"
    },
-   "merluza": {
-    "price": 3.59,
-    "pack": 475,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "note": "Ocean Sea medallones de merluza 475 g"
-   },
-   "calabacin": {
-    "price": 0.52,
-    "pack": 1,
-    "from": "2026-11-30",
-    "until": "2026-12-06",
-    "note": "1,49 €/kg a granel"
-   },
-   "pepino": {
-    "price": 0.65,
-    "pack": 1,
-    "from": "2026-12-04",
-    "until": "2026-12-06",
-    "note": "Almería, solo Súper Finde"
+   "lomo": {
+    "price": 4.69,
+    "pack": 800,
+    "from": "2026-12-11",
+    "until": "2026-12-13",
+    "note": "Lomo de cerdo adobado, unos 800 g"
    }
   }
  }
