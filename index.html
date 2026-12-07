@@ -308,7 +308,7 @@ details.have summary{cursor:pointer;font-weight:600;padding:6px 0}
       </div>
       <div class="card section">
         <h2>Copia de seguridad</h2>
-        <p class="hint">Para pasar tu menú, gustos, recetas y ofertas a otro móvil o a la app instalada: copia tus datos aquí y pégalos allí.</p>
+        <p class="hint">Para pasar tu menú, gustos, recetas, ofertas y diario a otro móvil u otra versión de Cazuela: copia tus datos aquí y pégalos allí. Las fotos no se copian.</p>
         <div class="actions"><button class="btn" type="button" data-act="export">Copiar mis datos</button><button class="btn" type="button" data-act="import">Pegar datos</button></div>
       </div>
       <div class="card section" id="creditsBox" hidden></div>
@@ -1444,9 +1444,9 @@ document.addEventListener("click", async e=>{
   if(d.realoff){ const cur=REAL[d.realoff]||{}; REAL[d.realoff] = {off:true, idx:cur.idx||0}; saveReal(); renderAll(); reopenRecipe(d.realoff); return; }
   if(d.act==="addoffer"){ showOfferForm(); return; }
   if(d.deloffer){ delete S.offers[d.deloffer]; save(); renderAll(); toast("Oferta quitada"); return; }
-  if(d.act==="export"){ const txt=JSON.stringify(S); try{ await navigator.clipboard.writeText(txt); toast("Datos copiados"); }catch(err){ openSheet(`<div class="sheet-head"><h2>Tus datos</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div><p class="hint">Mantén pulsado, selecciona todo y copia.</p><textarea rows="10" readonly>${esc(txt)}</textarea>`); } return; }
+  if(d.act==="export"){ const txt=JSON.stringify(Object.assign({}, S, {_diario: DIARY})); try{ await navigator.clipboard.writeText(txt); toast("Datos copiados"); }catch(err){ openSheet(`<div class="sheet-head"><h2>Tus datos</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div><p class="hint">Mantén pulsado, selecciona todo y copia.</p><textarea rows="10" readonly>${esc(txt)}</textarea>`); } return; }
   if(d.act==="import"){ openSheet(`<div class="sheet-head"><h2>Pegar datos</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div><p class="hint">Pega aquí lo que copiaste con «Copiar mis datos». Sustituye lo que hay en esta app.</p><textarea id="impTxt" rows="8" aria-label="Datos para importar"></textarea><p class="hint" id="impErr" role="alert"></p><button class="btn primary" type="button" data-act="doimport">Importar</button>`); return; }
-  if(d.act==="doimport"){ try{ const o=JSON.parse($("#impTxt").value); if(!o.profile) throw 0; localStorage.setItem(KEY, JSON.stringify(o)); location.reload(); }catch(err){ $("#impErr").textContent="Eso no parecen datos de Cazuela. Vuelve a copiarlos y pégalos enteros."; } return; }
+  if(d.act==="doimport"){ try{ const o=JSON.parse($("#impTxt").value); if(!o.profile) throw 0; if(Array.isArray(o._diario)){ const old=DIARY.map(e=>e.id); const merged=DIARY.concat(o._diario.filter(e=>!old.includes(e.id))); localStorage.setItem(DIARY_KEY, JSON.stringify(merged)); } delete o._diario; localStorage.setItem(KEY, JSON.stringify(o)); location.reload(); }catch(err){ $("#impErr").textContent="Eso no parecen datos de Cazuela. Vuelve a copiarlos y pégalos enteros."; } return; }
   if(d.act==="newrec"){ showNewRecipe(); return; }
   if(d.act==="addrow"){ $("#rows").insertAdjacentHTML("beforeend", ingRow()); return; }
   if(d.act==="rmrow"){ t.closest(".ingrow").remove(); return; }
