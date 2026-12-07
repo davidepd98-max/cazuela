@@ -14,6 +14,11 @@ App de menú semanal para el Lidl de Paiporta (Valencia). Usuario: David, habla 
 - `recencyPenalty` evita repetir el mismo plato o la misma proteína con el mismo estilo en las últimas semanas, también en el menú semanal.
 - Si añades un ingrediente nuevo, añade sus valores en `NUT` (kcal y proteína por 100 g o por unidad) y, si es proteína o guarnición, considera añadirlo a `PROT`/`SIDES`.
 
+## Diario de comidas
+- Pestaña «Diario»: foto de cada comida (miniatura en `cazuela-diario`, 30 días). En claude.ai, la capacidad `sample` (declarada con `{"sample":{"images":true}}`) hace que Claude reconozca los alimentos y los clasifique en `GROUPS`; en la app instalada se marcan a mano.
+- `weekSummary` compara los últimos 7 días con las recomendaciones AESAN 2022 (qué falta / qué sobra). `missingGroups` da prioridad en «Cocinar» a recetas que cubren lo que falta.
+- No mostrar calorías ni objetivos de peso en el diario; tono orientativo.
+
 ## Imágenes de los platos
 - Por defecto, ilustración generada (`plateSVG`, colores en `LOOK`). Si añades un ingrediente nuevo, añádele color y forma en `LOOK`.
 - En la app instalada, foto de ejemplo de Wikimedia Commons buscada con `PHOTO_Q[idReceta]`. Si añades una receta, añade también su término de búsqueda (nombre del plato en español o inglés).

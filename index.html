@@ -98,7 +98,7 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 .section h2{font-size:1.1rem;margin-bottom:10px}
 .hint{color:var(--muted);font-size:.82rem}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
-nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:640px;width:100%}
+nav.tabs .in{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:640px;width:100%}
 nav.tabs button{border:0;background:none;padding:8px 4px;border-radius:10px;font-size:.78rem;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
@@ -117,6 +117,21 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
+nav.tabs button{font-size:.7rem;padding:8px 2px}
+nav.tabs button svg{width:21px;height:21px}
+.seg5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 12px}
+.seg5 button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 2px;font-size:.78rem;font-weight:600}
+.seg5 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.big{display:block;text-align:center;padding:14px;font-size:1.05rem;width:100%}
+.dentry{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.dentry:last-child{border-bottom:0}
+.dph{display:grid;place-items:center;font-size:1.6rem}
+.glist{list-style:none;padding:0;margin:0 0 8px}
+.glist li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;margin-bottom:6px;background:var(--bg)}
+.glist li.falta{border-left:4px solid var(--warn)}
+.glist li.sobra{border-left:4px solid var(--bad)}
+.glist li.bien{border-left:4px solid var(--ok)}
+.gedit .grow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}
 .seg button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 6px;font-weight:600;font-size:.88rem}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -184,6 +199,23 @@ details.have summary{cursor:pointer;font-weight:600;padding:6px 0}
   </section>
 
   <!-- COMPRA -->
+  <section id="view-diario" hidden>
+    <div class="card section">
+      <h2>¿Qué estás comiendo?</h2>
+      <div class="seg5" id="diaryMeals" role="group" aria-label="Momento del día"></div>
+      <label class="btn primary big" for="diaryIn">📷 Foto de la comida</label>
+      <input id="diaryIn" type="file" accept="image/*" hidden>
+      <p class="hint" id="diaryAi"></p>
+      <h3>Hoy</h3>
+      <div id="diaryToday"></div>
+      <button class="btn small" type="button" data-act="diarymanual">Apuntar sin foto</button>
+    </div>
+    <div class="card section">
+      <h2>Esta semana: qué sobra y qué falta</h2>
+      <div id="diaryWeek"></div>
+    </div>
+  </section>
+
   <section id="view-cocinar" hidden>
     <div id="quizBox"></div>
     <div class="card section">
@@ -290,6 +322,7 @@ details.have summary{cursor:pointer;font-weight:600;padding:6px 0}
 <nav class="tabs" aria-label="Secciones">
   <div class="in">
     <button type="button" data-tab="semana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semana</button>
+    <button type="button" data-tab="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Diario</button>
     <button type="button" data-tab="cocinar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11h14v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M17 13h4M8 4c0 1.5 1 1.5 1 3M12 4c0 1.5 1 1.5 1 3"/></svg>Cocinar</button>
     <button type="button" data-tab="compra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Compra</button>
     <button type="button" data-tab="recetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h12"/><path d="M9 7h6M9 11h6"/></svg>Recetas</button>
@@ -682,7 +715,7 @@ function renderPrefs(){
 }
 function renderAll(){
   $("#superLabel").textContent = `${S.profile.people} pers. · ${S.profile.super}`;
-  renderSummary(); renderDays(); renderShop(); renderRecipes(); renderCtrlSlots(); renderCredits(); renderCook();
+  renderSummary(); renderDays(); renderShop(); renderRecipes(); renderCtrlSlots(); renderCredits(); renderCook(); renderDiary();
 }
 
 /* ---------- Imágenes de los platos ---------- */
@@ -995,6 +1028,7 @@ function haveInfo(r){
 }
 function suggestions(mode){
   const pool = allRecipes().concat(allCombos().filter(c=>!allRecipes().some(r=>r.id===c.id))).filter(eligible);
+  const miss = missingGroups();
   const scored = pool.map(r=>{
     const h=haveInfo(r), t=tasteScore(r), rp=recencyPenalty(r), cooked=(S.history||[]).some(x=>x.rid===r.id && x.cooked!==false);
     let sc = t*1.5 - rp*2 + Math.random()*1.2;
@@ -1002,7 +1036,8 @@ function suggestions(mode){
     if(mode==="gusta") sc += t*1.5 + h.ratio*2;
     if(mode==="nuevo") sc += (cooked? -6 : 4) + (r.gen? 1.5 : 0) + h.ratio*2;
     if(r.ings.some(([x])=>offerOf(x))) sc += 1;
-    return {r,h,sc};
+    const helps = recipeGroups(r).filter(g=>miss.includes(g)); sc += helps.length*3;
+    return {r,h,sc,helps};
   }).sort((a,b)=>b.sc-a.sc);
   const out=[], perMain={}, perStyle={};
   for(const x of scored){ const m=mainKey(x.r), st=styleOf(x.r);
@@ -1012,6 +1047,7 @@ function suggestions(mode){
 }
 function reasonFor(x){
   const r=x.r, bits=[];
+  if(x.helps && x.helps.length) bits.push("Te ayuda con lo que te falta: "+x.helps.map(g=>GROUPS[g].name.toLowerCase()).join(", "));
   const last = lastCooked(o=>mainKey(o)===mainKey(r) && o.id!==r.id);
   if(last && daysAgo(last.date)<=21 && styleOf(rec(last.rid))!==styleOf(r))
     bits.push(`La última vez de ${mainKey(r)} fue ${STYLE_NAMES[styleOf(rec(last.rid))]||rec(last.rid).name.toLowerCase()} (${daysAgo(last.date)<=1?"ayer":"hace "+daysAgo(last.date)+" días"}); hoy, ${STYLE_NAMES[styleOf(r)]||"distinto"}`);
@@ -1095,6 +1131,154 @@ function showCookedRating(rid){
       <button class="btn" type="button" data-cookedrate="${rid}" data-val="1">👍 Bien</button>
       <button class="btn danger" type="button" data-cookedrate="${rid}" data-val="-1">👎 No me gustó</button>
     </div>`);
+}
+
+/* ---------- Diario de comidas: foto, qué sobra y qué falta ---------- */
+// Referencias orientativas para adultos sanos (AESAN, recomendaciones dietéticas 2022).
+const GROUPS = {
+  verdura:{short:"Verdura", name:"Verduras y hortalizas", emoji:"🥦", day:3, kind:"min"},
+  fruta:{short:"Fruta", name:"Fruta", emoji:"🍎", day:2, kind:"min"},
+  legumbre:{short:"Legumbres", name:"Legumbres", emoji:"🫘", week:4, kind:"min"},
+  pescado:{short:"Pescado", name:"Pescado y marisco", emoji:"🐟", week:3, kind:"min"},
+  frutos_secos:{short:"Frutos secos", name:"Frutos secos", emoji:"🥜", week:3, kind:"min"},
+  carne:{short:"Carne", name:"Carne", emoji:"🍗", week:3, kind:"max"},
+  procesado:{short:"Embutido", name:"Embutido y carne procesada", emoji:"🌭", week:1, kind:"max"},
+  huevo:{short:"Huevo", name:"Huevos", emoji:"🥚", week:4, kind:"max"},
+  dulce:{short:"Dulce", name:"Dulces, bollería y snacks", emoji:"🍩", week:2, kind:"max"},
+  bebida_azucarada:{short:"Refresco", name:"Refrescos y zumos", emoji:"🥤", week:1, kind:"max"},
+  cereal_integral:{short:"Integral", name:"Cereales integrales", emoji:"🌾", kind:"info"},
+  cereal_refinado:{short:"Pan/pasta/arroz", name:"Pan, pasta y arroz blancos", emoji:"🍞", kind:"info"},
+  patata:{short:"Patata", name:"Patatas", emoji:"🥔", kind:"info"},
+  lacteo:{short:"Lácteo", name:"Lácteos", emoji:"🥛", kind:"info"},
+  frito:{short:"Frito", name:"Fritos", emoji:"🍟", week:2, kind:"max"}
+};
+const MEALS = ["Desayuno","Comida","Merienda","Cena","Picoteo"];
+const DIARY_KEY = "cazuela-diario";
+let DIARY = []; try{ DIARY = JSON.parse(localStorage.getItem(DIARY_KEY)||"[]"); }catch(e){}
+function saveDiary(){
+  const limit = isoOf(new Date(Date.now()-30*864e5)); DIARY = DIARY.filter(e=>e.date>=limit);
+  try{ localStorage.setItem(DIARY_KEY, JSON.stringify(DIARY)); return true; }
+  catch(e){ DIARY.forEach((x,i)=>{ if(i < DIARY.length-20) delete x.thumb; }); try{ localStorage.setItem(DIARY_KEY, JSON.stringify(DIARY)); }catch(e2){} return false; }
+}
+function mealNow(){ const h=new Date().getHours(); return h<11? "Desayuno" : h<16? "Comida" : h<19? "Merienda" : "Cena"; }
+let DIARY_MEAL = null, DIARY_BUSY = false, SAMPLE_P = null;
+function getSample(){
+  if(!SAMPLE_P) SAMPLE_P = (async()=>{ try{ if(!window.claude || !window.claude.use) return null; const s = await window.claude.use("sample"); if(!s) return null; const lim = s.limits? await s.limits() : {}; return lim && lim.images===false? null : s; }catch(e){ return null; } })();
+  return SAMPLE_P;
+}
+function imageTo(file, size, q){
+  return new Promise((res,rej)=>{ const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{ const k=Math.min(1, size/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); c.toBlob(b=>res({blob:b, dataUrl:c.toDataURL("image/jpeg",q)}),"image/jpeg",q); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("img")); }; img.src=url; });
+}
+const DIARY_PROMPT = `Eres un asistente de nutrición. Mira la foto de lo que ha comido una persona y lista los alimentos que se ven.
+Para cada alimento indica el grupo y las raciones aproximadas que se ven en la foto (1 ración = un plato o guarnición normal, una pieza de fruta, un vaso, un puñado de frutos secos; usa 0.5 para cantidades pequeñas).
+Grupos permitidos: verdura, fruta, legumbre, pescado, carne, procesado (embutido, salchichas, bacon, fiambre), huevo, lacteo, cereal_integral, cereal_refinado (pan blanco, pasta, arroz blanco, masa de pizza), patata, frutos_secos, dulce (bollería, galletas, chocolate, postres, snacks salados de bolsa), bebida_azucarada (refrescos, zumos), frito.
+Si un plato tiene varios ingredientes (por ejemplo, paella o lentejas con verduras), sepáralos en sus grupos.
+Responde SOLO con JSON válido, sin texto alrededor, con esta forma:
+{"plato":"nombre corto del plato en español","items":[{"nombre":"alimento","grupo":"uno de los grupos","raciones":1}],"comentario":"una frase breve, amable y práctica en español (sin hablar de calorías)"}
+Si la foto no muestra comida, devuelve {"plato":"","items":[],"comentario":"No veo comida en la foto."}`;
+async function addDiaryPhoto(file){
+  if(DIARY_BUSY) return; DIARY_BUSY = true;
+  const meal = DIARY_MEAL || mealNow();
+  const entry = {id:"d"+Date.now().toString(36), date: todayISO(), time: new Date().toTimeString().slice(0,5), meal, items:[], plato:"", source:"manual"};
+  try{ entry.thumb = (await imageTo(file, 220, 0.6)).dataUrl; }catch(e){ toast("No se ha podido leer la foto"); DIARY_BUSY=false; return; }
+  DIARY.push(entry); saveDiary(); renderDiary();
+  const s = await getSample();
+  if(s){
+    setDiaryStatus(entry.id, "Claude está mirando la foto…");
+    try{
+      const big = await imageTo(file, 900, 0.8);
+      const out = await s.json(DIARY_PROMPT, {images:[big.blob]});
+      const items = (out && Array.isArray(out.items)? out.items : []).filter(x=>x && GROUPS[x.grupo]).slice(0,15)
+        .map(x=>({name:String(x.nombre||"").slice(0,40), group:x.grupo, portions: Math.max(0.5, Math.min(3, +x.raciones||1))}));
+      entry.items = items; entry.plato = String(out.plato||"").slice(0,60); entry.note = String(out.comentario||"").slice(0,200); entry.source = "claude";
+      saveDiary(); renderDiary(); if(!items.length) toast("No he reconocido comida: añádelo a mano");
+    }catch(e){
+      entry.note = e && e.code==="not_granted"? "Sin permiso para usar a Claude: marca los grupos a mano." : "No he podido analizar la foto: marca los grupos a mano.";
+      saveDiary(); renderDiary(); showDiaryEdit(entry.id);
+    }
+  } else { renderDiary(); showDiaryEdit(entry.id); }
+  DIARY_BUSY = false;
+}
+function setDiaryStatus(id, txt){ const el=document.querySelector(`[data-dstatus="${id}"]`); if(el) el.textContent = txt; }
+function entryGroups(e){ const g={}; e.items.forEach(x=>g[x.group]=(g[x.group]||0)+x.portions); return g; }
+function weekSummary(){
+  const from = isoOf(new Date(Date.now()-6*864e5)); const E = DIARY.filter(e=>e.date>=from && e.items.length);
+  const days = new Set(E.map(e=>e.date)).size; const tot = {};
+  E.forEach(e=>Object.entries(entryGroups(e)).forEach(([g,v])=>tot[g]=(tot[g]||0)+v));
+  const falta=[], sobra=[], bien=[];
+  Object.entries(GROUPS).forEach(([k,G])=>{
+    if(G.kind==="info" || !days) return; const have = tot[k]||0;
+    const target = G.day? G.day*days : G.week*days/7; const t = Math.round(target*2)/2;
+    if(G.kind==="min"){ if(have + 0.01 < t*0.75) falta.push({k,have,t}); else if(have>0) bien.push({k,have,t}); }
+    else { if(have > Math.max(t,1) + 0.01) sobra.push({k,have,t}); }
+  });
+  if(days && (tot.cereal_refinado||0) >= 3 && (tot.cereal_integral||0) < (tot.cereal_refinado||0)/3) sobra.push({k:"cereal_refinado", have:tot.cereal_refinado, t:null, tip:"cámbialos a veces por integrales"});
+  return {days, tot, falta, sobra, bien, n:E.length};
+}
+function missingGroups(){ const w=weekSummary(); return w.days>=2? w.falta.map(x=>x.k) : []; }
+function recipeGroups(r){
+  const g=new Set();
+  r.ings.forEach(([id])=>{ const i=ing(id); if(!i) return; const f=i[5]||"";
+    if(["garbanzos","lentejas","alubias"].includes(id)) g.add("legumbre");
+    else if(f.includes("f")) g.add("pescado");
+    else if(["chorizo","morcilla"].includes(id)) g.add("procesado");
+    else if(f.includes("m")) g.add("carne");
+    else if(id==="huevos") g.add("huevo");
+    else if(id==="anacardos") g.add("frutos_secos");
+    else if(i[1]==="Fruta y verdura" && !["patata","ajo","limon"].includes(id)) g.add("verdura");
+    else if(id==="judias" || id==="tomtrit") g.add("verdura"); });
+  return [...g];
+}
+function renderDiary(){
+  if(!$("#view-diario")) return;
+  const today = todayISO(), E = DIARY.filter(e=>e.date===today);
+  const cur = DIARY_MEAL || mealNow();
+  $("#diaryMeals").innerHTML = MEALS.map(m=>`<button type="button" data-dmeal="${m}" aria-pressed="${m===cur}">${m}</button>`).join("");
+  $("#diaryToday").innerHTML = E.length? E.slice().reverse().map(e=>{
+    const g=entryGroups(e);
+    return `<div class="dentry">
+      ${e.thumb? `<img class="thumb" src="${e.thumb}" alt="Foto de ${esc(e.meal.toLowerCase())}">` : `<span class="thumb dph">🍽️</span>`}
+      <div><div class="slot">${esc(e.meal)} · ${esc(e.time)}</div><b>${esc(e.plato || (e.items.length? e.items.map(x=>x.name).join(", ") : "Sin analizar"))}</b>
+        <div class="chips">${Object.entries(g).map(([k,v])=>`<span class="chip">${GROUPS[k].emoji} ${esc(GROUPS[k].short)}${v!==1?" ×"+v:""}</span>`).join("")}</div>
+        <p class="why" data-dstatus="${e.id}">${esc(e.note||"")}</p></div>
+      <button class="btn small ghost" type="button" data-dedit="${e.id}" aria-label="Corregir ${esc(e.meal)}">Corregir</button>
+    </div>`; }).join("") : `<p class="hint">Aún no has apuntado nada hoy. Haz una foto antes de empezar a comer.</p>`;
+  const w = weekSummary();
+  const row = (x,cls)=>{ const G=GROUPS[x.k]; return `<li class="${cls}"><span>${G.emoji} <b>${G.name}</b></span><span class="num">${fmtR(x.have)} rac.${x.t!=null? (G.kind==="max"? ` · máx. ${fmtR(x.t)}` : ` de ${fmtR(x.t)}`) : ""}${x.tip?" · "+x.tip:""}</span></li>`; };
+  $("#diaryWeek").innerHTML = !w.days? `<p class="hint">Cuando lleves un par de días haciendo fotos, aquí verás qué te falta y qué te sobra comparado con las recomendaciones para población adulta (AESAN).</p>` : `
+    <p class="hint">Últimos 7 días · ${w.days} ${w.days===1?"día":"días"} con fotos · ${w.n} comidas. Solo cuenta lo que fotografías.</p>
+    ${w.falta.length? `<h3>Te puede faltar</h3><ul class="glist">${w.falta.map(x=>row(x,"falta")).join("")}</ul>` : ""}
+    ${w.sobra.length? `<h3>Te puede sobrar</h3><ul class="glist">${w.sobra.map(x=>row(x,"sobra")).join("")}</ul>` : ""}
+    ${w.bien.length? `<h3>Vas bien</h3><ul class="glist">${w.bien.map(x=>row(x,"bien")).join("")}</ul>` : ""}
+    <div class="actions">${w.falta.length? `<button class="btn primary" type="button" data-act="compensa">Ideas para compensar</button>`:""}<button class="btn" type="button" data-act="diaryadvice" id="adviceBtn" hidden>Consejo de Claude</button></div>
+    <p class="why" id="diaryAdvice"></p>
+    <p class="hint">Orientativo para adultos sanos, no sustituye el consejo de un profesional sanitario.</p>`;
+  getSample().then(s=>{ const b=$("#adviceBtn"); if(b) b.hidden=!s; const h=$("#diaryAi"); if(h) h.textContent = s? "Claude reconocerá los alimentos de la foto." : "En esta versión marcas tú los grupos tras la foto. En la de claude.ai, Claude los reconoce solo."; });
+}
+const fmtR = v => (Math.round(v*2)/2).toLocaleString("es-ES");
+function showDiaryEdit(id){
+  const e = DIARY.find(x=>x.id===id); if(!e) return; const g=entryGroups(e);
+  openSheet(`<div class="sheet-head"><h2>${esc(e.meal)} · ${esc(e.time)}</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div>
+    ${e.thumb? `<img class="hero" src="${e.thumb}" alt="Foto de la comida">` : ""}
+    <p class="hint">Ajusta las raciones de cada grupo (1 = un plato o guarnición normal, una pieza de fruta, un vaso).</p>
+    <div class="gedit">${Object.entries(GROUPS).map(([k,G])=>`<div class="grow"><span>${G.emoji} ${G.name}</span>
+      <div class="stepper"><button type="button" data-dg="${k}" data-delta="-0.5" data-eid="${id}" aria-label="Menos ${G.name}">−</button><output class="num">${fmtR(g[k]||0)}</output><button type="button" data-dg="${k}" data-delta="0.5" data-eid="${id}" aria-label="Más ${G.name}">+</button></div></div>`).join("")}</div>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-act="close">Listo</button><button class="btn danger" type="button" data-ddel="${id}">Borrar esta comida</button></div>`);
+}
+function adjustGroup(id, k, delta){
+  const e = DIARY.find(x=>x.id===id); if(!e) return; const cur = entryGroups(e)[k]||0; const nv = Math.max(0, cur+delta);
+  e.items = e.items.filter(x=>x.group!==k); if(nv>0) e.items.push({name:GROUPS[k].short.toLowerCase(), group:k, portions:nv});
+  if(e.source==="claude") e.source="claude+editado"; saveDiary(); renderDiary(); showDiaryEdit(id);
+}
+async function diaryAdvice(){
+  const s = await getSample(); if(!s) return; const w = weekSummary(); const out=$("#diaryAdvice"); out.textContent="Pensando…";
+  const lines = Object.entries(w.tot).map(([k,v])=>`${GROUPS[k].name}: ${fmtR(v)} raciones`).join("; ");
+  try{ const r = await s(`Datos de lo que ha comido una persona adulta en ${w.days} días (solo lo que fotografió): ${lines}. Le falta: ${w.falta.map(x=>GROUPS[x.k].name).join(", ")||"nada destacable"}. Le sobra: ${w.sobra.map(x=>GROUPS[x.k].name).join(", ")||"nada destacable"}. Compra en Lidl y cocina en casa. Dale en español 2 o 3 consejos muy concretos y amables para los próximos días (platos o cambios fáciles), en un párrafo corto, sin hablar de calorías ni de peso.`,
+      {onText:({text})=>{ out.textContent=text; }}); out.textContent = r.text; }
+  catch(e){ out.textContent = e && e.code==="rate_limited"? "Claude está ocupado, prueba en un rato." : "No he podido pedir el consejo ahora."; }
 }
 
 /* ---------- Hojas ---------- */
@@ -1204,7 +1388,7 @@ function saveNewRecipe(e){
 
 /* ---------- Navegación y eventos ---------- */
 function setTab(t){
-  ["semana","cocinar","compra","recetas","perfil"].forEach(v=>$("#view-"+v).hidden = v!==t);
+  ["semana","diario","cocinar","compra","recetas","perfil"].forEach(v=>$("#view-"+v).hidden = v!==t);
   document.querySelectorAll("nav.tabs button").forEach(b=>{ if(b.dataset.tab===t) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if(location.hash !== "#"+t) history.replaceState(null,"","#"+t);
   window.scrollTo(0,0);
@@ -1216,6 +1400,13 @@ document.addEventListener("click", async e=>{
   const d = t.dataset;
   if(d.tab){ setTab(d.tab); return; }
   if(d.mode){ COOK_MODE=d.mode; renderCook(); return; }
+  if(d.dmeal){ DIARY_MEAL=d.dmeal; renderDiary(); return; }
+  if(d.dedit){ showDiaryEdit(d.dedit); return; }
+  if(d.dg){ adjustGroup(d.eid, d.dg, +d.delta); return; }
+  if(d.ddel){ DIARY = DIARY.filter(x=>x.id!==d.ddel); saveDiary(); closeSheet(); renderDiary(); toast("Comida borrada"); return; }
+  if(d.act==="diarymanual"){ const e={id:"d"+Date.now().toString(36), date:todayISO(), time:new Date().toTimeString().slice(0,5), meal:DIARY_MEAL||mealNow(), items:[], plato:"", source:"manual"}; DIARY.push(e); saveDiary(); renderDiary(); showDiaryEdit(e.id); return; }
+  if(d.act==="compensa"){ setTab("cocinar"); renderCook(); return; }
+  if(d.act==="diaryadvice"){ diaryAdvice(); return; }
   if(d.act==="moresug"){ renderCook(); window.scrollTo({top:$("#sugList").offsetTop-80}); return; }
   if(d.havechip){ if(S.have[d.havechip]) delete S.have[d.havechip]; else S.have[d.havechip]=true; save(); renderCook(); renderShop(); renderSummary(); const det=document.querySelector("details.have"); if(det) det.open=true; const b=document.querySelector(`[data-havechip="${d.havechip}"]`); if(b) b.focus(); return; }
   if(d.quiz){ answerQuestion(d.quiz, +d.val); renderCook(); toast("Apuntado"); return; }
@@ -1272,6 +1463,7 @@ document.addEventListener("change", e=>{
   const t=e.target;
   if(t.classList.contains("budget-range")){ const v=+t.value; if(v!==S.profile.budget){ S.profile.budget=v; applyLimits("Presupuesto: "+v+" €"); } return; }
   if(t.dataset.check){ if(t.checked) S.checked[t.dataset.check]=true; else delete S.checked[t.dataset.check]; save(); renderShop(); }
+  if(t.id==="diaryIn" && t.files && t.files[0]){ const f=t.files[0]; t.value=""; addDiaryPhoto(f); }
   if(t.dataset.photo && t.files && t.files[0]){ savePhoto(t.dataset.photo, t.files[0]); }
   if(t.id==="ofIng"){ fillOfferHint(); }
   if(t.classList.contains("iSel")){ t.closest(".ingrow").querySelector(".newing").hidden = t.value!=="__new"; }
@@ -1296,7 +1488,7 @@ $("#profileForm").addEventListener("submit", e=>{
   p.goal=$("#pGoal").value; p.horno=$("#aHorno").checked; p.air=$("#aAir").checked;
   generate(); save(); renderProfile(); renderAll(); setTab("semana"); toast("Perfil guardado, menú nuevo listo");
 });
-window.addEventListener("hashchange", ()=>{ const h=location.hash.slice(1); if(["semana","cocinar","compra","recetas","perfil"].includes(h)) setTab(h); });
+window.addEventListener("hashchange", ()=>{ const h=location.hash.slice(1); if(["semana","diario","cocinar","compra","recetas","perfil"].includes(h)) setTab(h); });
 
 /* ---------- Inicio ---------- */
 if(!S.plan) generate();
@@ -1317,7 +1509,7 @@ if(window.CAZUELA_PWA){
 if(!S.weekStart){ S.weekStart = weekMonday(); save(); }
 renderProfile(); renderAll();
 const h0 = location.hash.slice(1);
-setTab(["semana","cocinar","compra","recetas","perfil"].includes(h0)? h0 : "semana");
+setTab(["semana","diario","cocinar","compra","recetas","perfil"].includes(h0)? h0 : "semana");
 </script>
 </body>
 </html>
