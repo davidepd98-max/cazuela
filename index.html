@@ -117,6 +117,11 @@ nav.tabs button[aria-current="page"]{color:var(--accent);background:var(--accent
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
+.dayrow{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin:4px 0 8px}
+.dayrow button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 4px;font-weight:600;font-size:.85rem}
+.dayrow button[aria-pressed="true"],.dayrow input.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dayrow input{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface);width:100%;font-size:.85rem}
+.dmove{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
 nav.tabs button{font-size:.7rem;padding:8px 2px}
 nav.tabs button svg{width:21px;height:21px}
 .seg5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 12px}
@@ -202,11 +207,12 @@ details.have summary{cursor:pointer;font-weight:600;padding:6px 0}
   <section id="view-diario" hidden>
     <div class="card section">
       <h2>¿Qué estás comiendo?</h2>
+      <div class="dayrow" id="diaryDays" role="group" aria-label="Día"></div>
       <div class="seg5" id="diaryMeals" role="group" aria-label="Momento del día"></div>
       <label class="btn primary big" for="diaryIn">📷 Foto de la comida</label>
       <input id="diaryIn" type="file" accept="image/*" hidden>
       <p class="hint" id="diaryAi"></p>
-      <h3>Hoy</h3>
+      <h3 id="diaryDayTitle">Hoy</h3>
       <div id="diaryToday"></div>
       <button class="btn small" type="button" data-act="diarymanual">Apuntar sin foto</button>
     </div>
@@ -1161,7 +1167,13 @@ function saveDiary(){
   catch(e){ DIARY.forEach((x,i)=>{ if(i < DIARY.length-20) delete x.thumb; }); try{ localStorage.setItem(DIARY_KEY, JSON.stringify(DIARY)); }catch(e2){} return false; }
 }
 function mealNow(){ const h=new Date().getHours(); return h<11? "Desayuno" : h<16? "Comida" : h<19? "Merienda" : "Cena"; }
-let DIARY_MEAL = null, DIARY_BUSY = false, SAMPLE_P = null;
+let DIARY_MEAL = null, DIARY_BUSY = false, SAMPLE_P = null, DIARY_DAY = null;
+const MEAL_TIME = {Desayuno:"08:30", Comida:"14:00", Merienda:"17:30", Cena:"21:00", Picoteo:"12:00"};
+const diaryDay = () => DIARY_DAY || todayISO();
+const dayShift = n => isoOf(new Date(Date.now()+n*864e5));
+function dayLabel(iso){ if(iso===todayISO()) return "Hoy"; if(iso===dayShift(-1)) return "Ayer"; const d=new Date(iso+"T12:00"); const t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"short"}).replace(".",""); return t.charAt(0).toUpperCase()+t.slice(1); }
+function newEntryBase(){ const day=diaryDay(), past = day!==todayISO(); const meal = DIARY_MEAL || (past? "Cena" : mealNow());
+  return {id:"d"+Date.now().toString(36), date:day, time: past? MEAL_TIME[meal] : new Date().toTimeString().slice(0,5), meal, items:[], plato:"", source:"manual"}; }
 // Espera a que la página tenga acceso a Claude (puede tardar unos segundos) y no da por perdido un intento fallido
 function getSample(){
   if(SAMPLE_P) return SAMPLE_P;
@@ -1188,8 +1200,7 @@ Responde SOLO con JSON válido, sin texto alrededor, con esta forma:
 Si la foto no muestra comida, devuelve {"plato":"","items":[],"comentario":"No veo comida en la foto."}`;
 async function addDiaryPhoto(file){
   if(DIARY_BUSY) return; DIARY_BUSY = true;
-  const meal = DIARY_MEAL || mealNow();
-  const entry = {id:"d"+Date.now().toString(36), date: todayISO(), time: new Date().toTimeString().slice(0,5), meal, items:[], plato:"", source:"manual"};
+  const entry = newEntryBase();
   try{ entry.thumb = (await imageTo(file, 220, 0.6)).dataUrl; }catch(e){ toast("No se ha podido leer la foto"); DIARY_BUSY=false; return; }
   DIARY.push(entry); saveDiary(); renderDiary();
   const s = await getSample();
@@ -1241,10 +1252,13 @@ function recipeGroups(r){
 }
 function renderDiary(){
   if(!$("#view-diario")) return;
-  const today = todayISO(), E = DIARY.filter(e=>e.date===today);
-  const cur = DIARY_MEAL || mealNow();
+  const day = diaryDay(), today = todayISO(), E = DIARY.filter(e=>e.date===day).sort((a,b)=>a.time.localeCompare(b.time));
+  const cur = DIARY_MEAL || (day!==today? "Cena" : mealNow());
+  const other = day!==today && day!==dayShift(-1);
+  $("#diaryDays").innerHTML = `<button type="button" data-dday="${today}" aria-pressed="${day===today}">Hoy</button><button type="button" data-dday="${dayShift(-1)}" aria-pressed="${day===dayShift(-1)}">Ayer</button><input type="date" id="diaryDate" class="${other?'on':''}" aria-label="Otro día" min="${dayShift(-29)}" max="${today}" value="${other?day:''}">`;
+  $("#diaryDayTitle").textContent = dayLabel(day);
   $("#diaryMeals").innerHTML = MEALS.map(m=>`<button type="button" data-dmeal="${m}" aria-pressed="${m===cur}">${m}</button>`).join("");
-  $("#diaryToday").innerHTML = E.length? E.slice().reverse().map(e=>{
+  $("#diaryToday").innerHTML = E.length? E.map(e=>{
     const g=entryGroups(e);
     return `<div class="dentry">
       ${e.thumb? `<img class="thumb" src="${e.thumb}" alt="Foto de ${esc(e.meal.toLowerCase())}">` : `<span class="thumb dph">🍽️</span>`}
@@ -1252,11 +1266,11 @@ function renderDiary(){
         <div class="chips">${Object.entries(g).map(([k,v])=>`<span class="chip">${GROUPS[k].emoji} ${esc(GROUPS[k].short)}${v!==1?" ×"+v:""}</span>`).join("")}</div>
         <p class="why" data-dstatus="${e.id}">${esc(e.note||"")}</p></div>
       <button class="btn small ghost" type="button" data-dedit="${e.id}" aria-label="Corregir ${esc(e.meal)}">Corregir</button>
-    </div>`; }).join("") : `<p class="hint">Aún no has apuntado nada hoy. Haz una foto antes de empezar a comer.</p>`;
+    </div>`; }).join("") : (day===today? `<p class="hint">Aún no has apuntado nada hoy. Haz una foto antes de empezar a comer.</p>` : `<p class="hint">No hay nada apuntado ese día. Elige el momento y añade una foto o apúntalo sin foto.</p>`);
   const w = weekSummary();
   const row = (x,cls)=>{ const G=GROUPS[x.k]; return `<li class="${cls}"><span>${G.emoji} <b>${G.name}</b></span><span class="num">${fmtR(x.have)} rac.${x.t!=null? (G.kind==="max"? ` · máx. ${fmtR(x.t)}` : ` de ${fmtR(x.t)}`) : ""}${x.tip?" · "+x.tip:""}</span></li>`; };
   $("#diaryWeek").innerHTML = !w.days? `<p class="hint">Cuando lleves un par de días haciendo fotos, aquí verás qué te falta y qué te sobra comparado con las recomendaciones para población adulta (AESAN).</p>` : `
-    <p class="hint">Últimos 7 días · ${w.days} ${w.days===1?"día":"días"} con fotos · ${w.n} comidas. Solo cuenta lo que fotografías.</p>
+    <p class="hint">Últimos 7 días · ${w.days} ${w.days===1?"día":"días"} con fotos · ${w.n} ${w.n===1?"comida":"comidas"}. Solo cuenta lo que fotografías.</p>
     ${w.falta.length? `<h3>Te puede faltar</h3><ul class="glist">${w.falta.map(x=>row(x,"falta")).join("")}</ul>` : ""}
     ${w.sobra.length? `<h3>Te puede sobrar</h3><ul class="glist">${w.sobra.map(x=>row(x,"sobra")).join("")}</ul>` : ""}
     ${w.bien.length? `<h3>Vas bien</h3><ul class="glist">${w.bien.map(x=>row(x,"bien")).join("")}</ul>` : ""}
@@ -1268,8 +1282,12 @@ function renderDiary(){
 const fmtR = v => (Math.round(v*2)/2).toLocaleString("es-ES");
 function showDiaryEdit(id){
   const e = DIARY.find(x=>x.id===id); if(!e) return; const g=entryGroups(e);
-  openSheet(`<div class="sheet-head"><h2>${esc(e.meal)} · ${esc(e.time)}</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div>
+  openSheet(`<div class="sheet-head"><h2>${esc(dayLabel(e.date))} · ${esc(e.meal)}</h2><button class="btn small ghost" type="button" data-act="close" aria-label="Cerrar">✕</button></div>
     ${e.thumb? `<img class="hero" src="${e.thumb}" alt="Foto de la comida">` : ""}
+    <div class="dmove">
+      <label>Día<input type="date" data-dmovedate="${id}" min="${dayShift(-29)}" max="${todayISO()}" value="${e.date}"></label>
+      <label>Momento<select data-dmovemeal="${id}">${MEALS.map(m=>`<option ${m===e.meal?'selected':''}>${m}</option>`).join("")}</select></label>
+    </div>
     <p class="hint">Ajusta las raciones de cada grupo (1 = un plato o guarnición normal, una pieza de fruta, un vaso).</p>
     <div class="gedit">${Object.entries(GROUPS).map(([k,G])=>`<div class="grow"><span>${G.emoji} ${G.name}</span>
       <div class="stepper"><button type="button" data-dg="${k}" data-delta="-0.5" data-eid="${id}" aria-label="Menos ${G.name}">−</button><output class="num">${fmtR(g[k]||0)}</output><button type="button" data-dg="${k}" data-delta="0.5" data-eid="${id}" aria-label="Más ${G.name}">+</button></div></div>`).join("")}</div>
@@ -1408,10 +1426,11 @@ document.addEventListener("click", async e=>{
   if(d.tab){ setTab(d.tab); return; }
   if(d.mode){ COOK_MODE=d.mode; renderCook(); return; }
   if(d.dmeal){ DIARY_MEAL=d.dmeal; renderDiary(); return; }
+  if(d.dday){ DIARY_DAY = d.dday===todayISO()? null : d.dday; DIARY_MEAL=null; renderDiary(); return; }
   if(d.dedit){ showDiaryEdit(d.dedit); return; }
   if(d.dg){ adjustGroup(d.eid, d.dg, +d.delta); return; }
   if(d.ddel){ DIARY = DIARY.filter(x=>x.id!==d.ddel); saveDiary(); closeSheet(); renderDiary(); toast("Comida borrada"); return; }
-  if(d.act==="diarymanual"){ const e={id:"d"+Date.now().toString(36), date:todayISO(), time:new Date().toTimeString().slice(0,5), meal:DIARY_MEAL||mealNow(), items:[], plato:"", source:"manual"}; DIARY.push(e); saveDiary(); renderDiary(); showDiaryEdit(e.id); return; }
+  if(d.act==="diarymanual"){ const e=newEntryBase(); DIARY.push(e); saveDiary(); renderDiary(); showDiaryEdit(e.id); return; }
   if(d.act==="compensa"){ setTab("cocinar"); renderCook(); return; }
   if(d.act==="diaryadvice"){ diaryAdvice(); return; }
   if(d.act==="moresug"){ renderCook(); window.scrollTo({top:$("#sugList").offsetTop-80}); return; }
@@ -1470,6 +1489,9 @@ document.addEventListener("change", e=>{
   const t=e.target;
   if(t.classList.contains("budget-range")){ const v=+t.value; if(v!==S.profile.budget){ S.profile.budget=v; applyLimits("Presupuesto: "+v+" €"); } return; }
   if(t.dataset.check){ if(t.checked) S.checked[t.dataset.check]=true; else delete S.checked[t.dataset.check]; save(); renderShop(); }
+  if(t.id==="diaryDate" && t.value){ DIARY_DAY = t.value>=todayISO()? null : t.value; DIARY_MEAL=null; renderDiary(); }
+  if(t.dataset.dmovedate || t.dataset.dmovemeal){ const id=t.dataset.dmovedate||t.dataset.dmovemeal, e=DIARY.find(x=>x.id===id);
+    if(e){ if(t.dataset.dmovedate && t.value && t.value<=todayISO()) e.date=t.value; if(t.dataset.dmovemeal){ e.meal=t.value; if(e.date!==todayISO()) e.time=MEAL_TIME[e.meal]; } saveDiary(); renderDiary(); showDiaryEdit(id); toast("Cambiado"); } }
   if(t.id==="diaryIn" && t.files && t.files[0]){ const f=t.files[0]; t.value=""; addDiaryPhoto(f); }
   if(t.dataset.photo && t.files && t.files[0]){ savePhoto(t.dataset.photo, t.files[0]); }
   if(t.id==="ofIng"){ fillOfferHint(); }
